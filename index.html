@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mobiweb — Tech Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Lora:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f9f9f7;
+    --surface: #ffffff;
+    --ink: #0d0d0c;
+    --accent: #1a472a;
+    --accent-light: #d4edda;
+    --accent2: #e8c547;
+    --muted: #888884;
+    --border: #e8e8e4;
+    --pill-bg: #f0f0ec;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font-family: 'Lora', serif; overflow-x: hidden; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100; height: 60px;
+    background: var(--bg); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 40px;
+  }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; letter-spacing: -0.5px; }
+  .logo span { background: var(--ink); color: var(--accent2); padding: 2px 6px; border-radius: 3px; margin-right: 2px; }
+  .nav-links { display: flex; gap: 28px; list-style: none; }
+  .nav-links a { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 13px; text-decoration: none; color: var(--muted); letter-spacing: 0.5px; transition: color 0.2s; }
+  .nav-links a:hover, .nav-links a.active { color: var(--ink); }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .nav-tag { font-family: 'JetBrains Mono', monospace; font-size: 11px; background: var(--accent-light); color: var(--accent); padding: 4px 10px; border-radius: 20px; }
+  .nav-subscribe { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; background: var(--ink); color: var(--bg); padding: 8px 20px; border-radius: 4px; text-decoration: none; transition: background 0.2s; }
+  .nav-subscribe:hover { background: var(--accent); }
+
+  section { display: none; }
+  section.active { display: block; }
+
+  /* ─── HOME ─── */
+  .home-layout { display: grid; grid-template-columns: 1fr 380px; min-height: 100vh; padding-top: 60px; }
+  .home-main { padding: 64px 56px; border-right: 1px solid var(--border); }
+  .home-aside { padding: 64px 32px; }
+
+  /* HERO TICKER */
+  .ticker { overflow: hidden; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); padding: 10px 0; margin-bottom: 56px; }
+  .ticker-inner { display: flex; gap: 48px; white-space: nowrap; animation: scroll 20s linear infinite; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); }
+  .ticker-inner span.sep { color: var(--accent2); }
+  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  .hero-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); background: var(--accent-light); padding: 5px 12px; border-radius: 20px; display: inline-block; margin-bottom: 24px; }
+  .hero-headline { font-family: 'Syne', sans-serif; font-size: clamp(42px, 4.5vw, 68px); font-weight: 800; line-height: 1.0; letter-spacing: -2px; margin-bottom: 32px; }
+  .hero-headline .line2 { display: block; color: var(--muted); font-weight: 400; font-family: 'Lora', serif; font-style: italic; font-size: clamp(36px, 4vw, 58px); letter-spacing: -1px; }
+  .hero-meta-row { display: flex; align-items: center; gap: 24px; margin-bottom: 40px; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; }
+  .hero-meta-row .divider { color: var(--border); }
+
+  /* FEATURED ARTICLE */
+  .featured-art { border-radius: 16px; overflow: hidden; background: var(--ink); color: var(--bg); margin-bottom: 48px; cursor: pointer; transition: transform 0.3s; }
+  .featured-art:hover { transform: scale(1.01); }
+  .art-img { height: 300px; background: linear-gradient(160deg, var(--accent) 0%, #0a2a14 40%, var(--accent2) 100%); display: flex; align-items: center; justify-content: center; font-size: 80px; }
+  .art-body { padding: 36px; }
+  .art-chip { font-family: 'JetBrains Mono', monospace; font-size: 10px; background: var(--accent2); color: var(--ink); padding: 4px 10px; border-radius: 3px; display: inline-block; margin-bottom: 16px; }
+  .art-title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; line-height: 1.1; letter-spacing: -0.5px; margin-bottom: 16px; }
+  .art-excerpt { font-size: 15px; opacity: 0.65; line-height: 1.7; margin-bottom: 24px; font-weight: 400; }
+  .art-footer { display: flex; align-items: center; justify-content: space-between; }
+  .art-author { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; }
+  .art-time { font-family: 'JetBrains Mono', monospace; font-size: 11px; opacity: 0.4; }
+  .read-link { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; background: var(--accent2); color: var(--ink); padding: 10px 20px; border-radius: 4px; text-decoration: none; display: inline-block; }
+
+  /* MINI LIST */
+  .mini-list { display: flex; flex-direction: column; gap: 0; }
+  .mini-item { padding: 20px 0; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: start; cursor: pointer; transition: opacity 0.2s; }
+  .mini-item:hover { opacity: 0.7; }
+  .mini-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); padding-top: 4px; }
+  .mini-tag { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--accent); margin-bottom: 6px; }
+  .mini-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; line-height: 1.3; letter-spacing: -0.3px; }
+  .mini-meta { font-size: 12px; color: var(--muted); margin-top: 6px; font-family: 'Syne', sans-serif; font-weight: 600; }
+
+  /* ASIDE */
+  .aside-section { margin-bottom: 48px; }
+  .aside-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 20px; }
+  .topics-stack { display: flex; flex-direction: column; gap: 8px; }
+  .topic-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--pill-bg); border-radius: 6px; cursor: pointer; transition: background 0.2s; }
+  .topic-row:hover { background: var(--ink); color: var(--bg); }
+  .topic-name { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; }
+  .topic-count { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); }
+  .topic-row:hover .topic-count { color: var(--accent2); }
+
+  .nl-box { background: var(--ink); color: var(--bg); border-radius: 12px; padding: 28px; }
+  .nl-box-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.2; margin-bottom: 10px; }
+  .nl-box-sub { font-size: 13px; opacity: 0.5; line-height: 1.6; margin-bottom: 20px; font-family: 'Syne', sans-serif; }
+  .nl-box input { width: 100%; background: rgba(255,255,255,0.1); border: none; border-radius: 6px; padding: 12px 16px; color: white; font-size: 13px; font-family: 'Syne', sans-serif; outline: none; margin-bottom: 10px; }
+  .nl-box input::placeholder { opacity: 0.4; }
+  .nl-box button { width: 100%; background: var(--accent2); color: var(--ink); border: none; border-radius: 6px; padding: 12px; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 16px; }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+  .stat-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); margin-top: 4px; }
+
+  /* ─── BLOG PAGE ─── */
+  .blog-top { margin-top: 60px; padding: 72px 56px 0; border-bottom: 1px solid var(--border); max-width: 1280px; margin-left: auto; margin-right: auto; }
+  .blog-top-row { display: flex; align-items: flex-end; justify-content: space-between; }
+  .blog-page-title { font-family: 'Syne', sans-serif; font-size: clamp(48px, 5vw, 80px); font-weight: 800; letter-spacing: -3px; line-height: 1; }
+  .blog-count { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--muted); }
+  .filter-tabs { display: flex; gap: 4px; padding: 24px 0 0; overflow-x: auto; }
+  .ftab { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; padding: 8px 18px; border-radius: 4px; cursor: pointer; border: none; background: none; color: var(--muted); transition: all 0.2s; border-bottom: 2px solid transparent; }
+  .ftab.active, .ftab:hover { color: var(--ink); border-bottom-color: var(--ink); }
+
+  .blog-list { max-width: 1280px; margin: 0 auto; padding: 0 56px 80px; }
+  .blog-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-bottom: 1px solid var(--border); }
+  .blog-row:nth-child(odd) { background: var(--surface); }
+  .blog-list-card { padding: 36px; display: flex; flex-direction: column; gap: 12px; cursor: pointer; transition: background 0.2s; }
+  .blog-list-card:hover { background: var(--pill-bg); }
+  .blc-header { display: flex; align-items: center; gap: 10px; }
+  .blc-chip { font-family: 'JetBrains Mono', monospace; font-size: 10px; background: var(--accent-light); color: var(--accent); padding: 4px 10px; border-radius: 3px; }
+  .blc-time { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
+  .blc-img { height: 140px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+  .blc-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; line-height: 1.25; letter-spacing: -0.3px; }
+  .blc-excerpt { font-size: 13px; color: var(--muted); line-height: 1.65; }
+  .blc-author { font-family: 'Syne', sans-serif; font-size: 12px; font-weight: 700; color: var(--muted); display: flex; align-items: center; gap: 8px; margin-top: auto; }
+  .blc-author-dot { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ─── ARTICLE PAGE ─── */
+  .article-wrap { max-width: 720px; margin: 0 auto; padding: 80px 40px 0; }
+  .ab { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+  .ab a { color: var(--accent); text-decoration: none; }
+  .a-chip { font-family: 'JetBrains Mono', monospace; font-size: 11px; background: var(--accent-light); color: var(--accent); padding: 4px 12px; border-radius: 3px; display: inline-block; margin-bottom: 20px; }
+  .a-title { font-family: 'Syne', sans-serif; font-size: clamp(34px, 4vw, 52px); font-weight: 800; letter-spacing: -2px; line-height: 1.05; margin-bottom: 20px; }
+  .a-sub { font-size: 18px; color: var(--muted); line-height: 1.7; margin-bottom: 32px; }
+  .a-byline { display: flex; align-items: center; gap: 16px; padding: 16px 0; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); margin-bottom: 48px; }
+  .a-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .a-name { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 14px; }
+  .a-date { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .a-share { margin-left: auto; display: flex; gap: 8px; }
+  .a-sbtn { width: 32px; height: 32px; border-radius: 4px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; font-family: 'Syne', sans-serif; font-weight: 700; transition: all 0.2s; background: none; }
+  .a-sbtn:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  .a-hero-img { width: 100%; max-width: 960px; margin: 0 auto 48px; padding: 0 40px; }
+  .a-img-block { height: 400px; border-radius: 12px; background: linear-gradient(135deg, var(--accent) 0%, var(--ink) 50%, var(--accent2) 100%); display: flex; align-items: center; justify-content: center; font-size: 72px; }
+
+  .a-content { max-width: 720px; margin: 0 auto; padding: 0 40px 40px; }
+  .a-content p { font-size: 17px; line-height: 1.85; color: #1a1a18; margin-bottom: 22px; }
+  .a-content h2 { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -0.5px; margin: 48px 0 18px; }
+  .a-content h3 { font-family: 'Syne', sans-serif; font-size: 19px; font-weight: 700; margin: 36px 0 14px; }
+  .a-pullquote { border-left: 3px solid var(--accent2); padding: 24px 28px; background: var(--surface); border-radius: 0 8px 8px 0; margin: 36px 0; }
+  .a-pullquote p { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: -0.3px; color: var(--ink); line-height: 1.35; margin: 0; }
+  .a-pullquote cite { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); margin-top: 12px; display: block; }
+  .a-code { background: var(--ink); color: var(--accent2); font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 24px; border-radius: 8px; margin: 28px 0; overflow-x: auto; line-height: 1.6; }
+  .a-tags { display: flex; gap: 8px; flex-wrap: wrap; padding: 32px 0; border-top: 1px solid var(--border); margin-top: 40px; }
+  .a-tag { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 4px; cursor: pointer; }
+  .a-tag:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+  .related-section { max-width: 1280px; margin: 0 auto 80px; padding: 0 56px; }
+  .rs-title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -1px; margin: 40px 0 24px; border-top: 2px solid var(--ink); padding-top: 32px; }
+  .rs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .rs-card { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; cursor: pointer; transition: border-color 0.2s; }
+  .rs-card:hover { border-color: var(--ink); }
+  .rs-img { height: 120px; display: flex; align-items: center; justify-content: center; font-size: 36px; }
+  .rs-body { padding: 16px; }
+  .rs-chip { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--accent); margin-bottom: 8px; }
+  .rs-title-card { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.3; }
+
+  footer { background: var(--ink); color: var(--bg); padding: 64px 56px 32px; }
+  .ft { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; max-width: 1280px; margin: 0 auto 48px; }
+  .ft-brand { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.5px; margin-bottom: 12px; }
+  .ft-brand span { background: var(--accent2); color: var(--ink); padding: 2px 6px; border-radius: 3px; }
+  .ft-desc { font-size: 13px; opacity: 0.4; line-height: 1.7; }
+  .ft-head { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 2px; opacity: 0.35; margin-bottom: 18px; }
+  .ft-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .ft-links a { color: rgba(249,249,247,0.5); text-decoration: none; font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 600; transition: color 0.2s; }
+  .ft-links a:hover { color: var(--accent2); }
+  .ft-bottom { max-width: 1280px; margin: 0 auto; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 28px; display: flex; justify-content: space-between; font-family: 'JetBrains Mono', monospace; font-size: 11px; opacity: 0.3; }
+
+  @media (max-width: 900px) {
+    .home-layout { grid-template-columns: 1fr; }
+    .blog-row, .rs-grid, .ft { grid-template-columns: 1fr; }
+    nav { padding: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo"><span>MW</span>Tech Journal</div>
+  <ul class="nav-links">
+    <li><a href="#" class="active" onclick="showPage('home',this)">Home</a></li>
+    <li><a href="#" onclick="showPage('blog',this)">Archive</a></li>
+    <li><a href="#" onclick="showPage('article',this)">Read</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-tag">Vol. 04 · 2025</div>
+    <a href="#" class="nav-subscribe">Subscribe</a>
+  </div>
+</nav>
+
+<!-- ═════════ HOME ═════════ -->
+<section id="home" class="active">
+  <div class="home-layout">
+    <div class="home-main" style="margin-top:60px;">
+      <div class="ticker">
+        <div class="ticker-inner">
+          AI & Machine Learning <span class="sep">✦</span> Mobile Development <span class="sep">✦</span> Blockchain <span class="sep">✦</span> IoT <span class="sep">✦</span> Game Development <span class="sep">✦</span> UI/UX Design <span class="sep">✦</span> Cloud Architecture <span class="sep">✦</span>
+          AI & Machine Learning <span class="sep">✦</span> Mobile Development <span class="sep">✦</span> Blockchain <span class="sep">✦</span> IoT <span class="sep">✦</span> Game Development <span class="sep">✦</span> UI/UX Design <span class="sep">✦</span> Cloud Architecture <span class="sep">✦</span>
+        </div>
+      </div>
+      <div class="hero-label">Latest Issue — March 2025</div>
+      <h1 class="hero-headline">Mobiweb<br><span class="line2">Tech Journal</span></h1>
+      <div class="hero-meta-row">
+        <span>200+ Articles</span>
+        <span class="divider">|</span>
+        <span>12,000 Readers</span>
+        <span class="divider">|</span>
+        <span>Weekly Updates</span>
+      </div>
+
+      <div class="featured-art" onclick="showPage('article',document.querySelectorAll('.nav-links a')[2])">
+        <div class="art-img">🧠</div>
+        <div class="art-body">
+          <div class="art-chip">COVER STORY</div>
+          <div class="art-title">The Intelligence Layer: How AI Became Infrastructure, Not Just a Feature</div>
+          <div class="art-excerpt">The paradigm has shifted. Companies building with AI as foundation—not accessory—are winning markets that others can't even enter. Here's the inside story.</div>
+          <div class="art-footer">
+            <div>
+              <div class="art-author">Priya Sharma · Head of AI Research</div>
+              <div class="art-time">March 28, 2025 · 12 min read</div>
+            </div>
+            <a href="#" class="read-link" onclick="showPage('article',document.querySelectorAll('.nav-links a')[2]);return false;">Read →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="mini-list">
+        <div class="mini-item" onclick="showPage('article',document.querySelectorAll('.nav-links a')[2])">
+          <div class="mini-num">02</div>
+          <div>
+            <div class="mini-tag">MOBILE DEV</div>
+            <div class="mini-title">Flutter 4.0: The Features That Will Change How You Build Apps</div>
+            <div class="mini-meta">Arjun Mehta · Mar 25 · 8 min read</div>
+          </div>
+        </div>
+        <div class="mini-item" onclick="showPage('article',document.querySelectorAll('.nav-links a')[2])">
+          <div class="mini-num">03</div>
+          <div>
+            <div class="mini-tag">BLOCKCHAIN</div>
+            <div class="mini-title">DeFi's New Chapter: How Institutions Are Finally Embracing Web3</div>
+            <div class="mini-meta">Neha Kapoor · Mar 22 · 10 min read</div>
+          </div>
+        </div>
+        <div class="mini-item" onclick="showPage('article',document.querySelectorAll('.nav-links a')[2])">
+          <div class="mini-num">04</div>
+          <div>
+            <div class="mini-tag">IoT</div>
+            <div class="mini-title">Edge Computing and IoT: Processing Data Where It's Born</div>
+            <div class="mini-meta">Ravi Desai · Mar 19 · 9 min read</div>
+          </div>
+        </div>
+        <div class="mini-item" onclick="showPage('article',document.querySelectorAll('.nav-links a')[2])">
+          <div class="mini-num">05</div>
+          <div>
+            <div class="mini-tag">GAME DEV</div>
+            <div class="mini-title">Unity vs Unreal in 2025: A Technical Comparison for Mobile Studios</div>
+            <div class="mini-meta">Aditya Rao · Mar 16 · 14 min read</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-aside" style="margin-top:60px;">
+      <div class="aside-section">
+        <div class="aside-label">Browse Topics</div>
+        <div class="topics-stack">
+          <div class="topic-row"><span class="topic-name">Artificial Intelligence</span><span class="topic-count">48</span></div>
+          <div class="topic-row"><span class="topic-name">Mobile Development</span><span class="topic-count">36</span></div>
+          <div class="topic-row"><span class="topic-name">Blockchain & Web3</span><span class="topic-count">29</span></div>
+          <div class="topic-row"><span class="topic-name">IoT & Devices</span><span class="topic-count">22</span></div>
+          <div class="topic-row"><span class="topic-name">Game Development</span><span class="topic-count">18</span></div>
+          <div class="topic-row"><span class="topic-name">UI/UX Design</span><span class="topic-count">31</span></div>
+          <div class="topic-row"><span class="topic-name">Cloud & DevOps</span><span class="topic-count">25</span></div>
+        </div>
+      </div>
+
+      <div class="aside-section">
+        <div class="aside-label">Newsletter</div>
+        <div class="nl-box">
+          <div class="nl-box-title">Get the Weekly Brief</div>
+          <div class="nl-box-sub">Curated tech insights, no noise. Every Tuesday.</div>
+          <input type="email" placeholder="your@email.com">
+          <button>Subscribe Free →</button>
+        </div>
+      </div>
+
+      <div class="aside-section">
+        <div class="aside-label">By the Numbers</div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="stat-num">200+</div><div class="stat-label">ARTICLES</div></div>
+          <div class="stat-box"><div class="stat-num">12K</div><div class="stat-label">READERS</div></div>
+          <div class="stat-box"><div class="stat-num">10yr</div><div class="stat-label">EXPERIENCE</div></div>
+          <div class="stat-box"><div class="stat-num">1K+</div><div class="stat-label">PROJECTS</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ BLOG / ARCHIVE ═════════ -->
+<section id="blog">
+  <div class="blog-top" style="margin-top:60px;padding-top:56px;">
+    <div class="blog-top-row">
+      <div class="blog-page-title">Archive</div>
+      <div class="blog-count">200 articles · Updated weekly</div>
+    </div>
+    <div class="filter-tabs">
+      <button class="ftab active">All</button>
+      <button class="ftab">AI & ML</button>
+      <button class="ftab">Mobile</button>
+      <button class="ftab">Blockchain</button>
+      <button class="ftab">IoT</button>
+      <button class="ftab">Game Dev</button>
+      <button class="ftab">UI/UX</button>
+      <button class="ftab">Cloud</button>
+    </div>
+  </div>
+
+  <div class="blog-list" style="max-width:1280px;margin:0 auto;padding:0 56px 80px;">
+    <div class="blog-row">
+      <div class="blog-list-card" onclick="showPage('article',document.querySelectorAll('.nav-links a')[2])">
+        <div class="blc-img t1">🤖</div>
+        <div class="blc-header"><div class="blc-chip">AI & ML</div><div class="blc-time">Mar 28 · 12 min</div></div>
+        <div class="blc-title">LLMs in Production: Lessons from Deploying at Scale</div>
+        <div class="blc-excerpt">What nobody tells you about running large language models in real enterprise environments — the latency, the cost, the surprises.</div>
+        <div class="blc-author"><div class="blc-author-dot" style="background:linear-gradient(135deg,#fb923c,#c8692a);border-radius:50%;width:20px;height:20px;"></div>Priya Sharma</div>
+      </div>
+      <div class="blog-list-card" onclick="showPage('article',document.querySelectorAll('.nav-links a')[2])">
+        <div class="blc-img t3">📱</div>
+        <div class="blc-header"><div class="blc-chip">Mobile Dev</div><div class="blc-time">Mar 25 · 8 min</div></div>
+        <div class="blc-title">Flutter 4.0: The Features That Will Change How You Build Apps</div>
+        <div class="blc-excerpt">Google's UI toolkit just got a major overhaul. We break down what's new and what it means for cross-platform development.</div>
+        <div class="blc-author"><div class="blc-author-dot" style="background:linear-gradient(135deg,#60a5fa,#2a6ec8);border-radius:50%;width:20px;height:20px;"></div>Arjun Mehta</div>
+      </div>
+    </div>
+    <div class="blog-row">
+      <div class="blog-list-card" onclick="showPage('article',document.querySelectorAll('.nav-links a')[2])">
+        <div class="blc-img t4">⛓️</div>
+        <div class="blc-header"><div class="blc-chip">Blockchain</div><div class="blc-time">Mar 22 · 10 min</div></div>
+        <div class="blc-title">DeFi's New Chapter: Institutions Embrace Web3</div>
+        <div class="blc-excerpt">After years of skepticism, major financial institutions are building on-chain infrastructure. Here's the full picture.</div>
+        <div class="blc-author"><div class="blc-author-dot" style="background:linear-gradient(135deg,#c084fc,#7c3aed);border-radius:50%;width:20px;height:20px;"></div>Neha Kapoor</div>
+      </div>
+      <div class="blog-list-card" onclick="showPage('article',document.querySelectorAll('.nav-links a')[2])">
+        <div class="blc-img t2">🌐</div>
+        <div class="blc-header"><div class="blc-chip">IoT</div><div class="blc-time">Mar 19 · 9 min</div></div>
+        <div class="blc-title">Edge Computing and IoT: Processing Data Where It's Born</div>
+        <div class="blc-excerpt">Why sending every sensor reading to the cloud is yesterday's architecture — and what edge-first design looks like.</div>
+        <div class="blc-author"><div class="blc-author-dot" style="background:linear-gradient(135deg,#34d399,#059669);border-radius:50%;width:20px;height:20px;"></div>Ravi Desai</div>
+      </div>
+    </div>
+    <div class="blog-row">
+      <div class="blog-list-card" onclick="showPage('article',document.querySelectorAll('.nav-links a')[2])">
+        <div class="blc-img t5">🎮</div>
+        <div class="blc-header"><div class="blc-chip">Game Dev</div><div class="blc-time">Mar 16 · 14 min</div></div>
+        <div class="blc-title">Unity vs Unreal in 2025: A Technical Comparison</div>
+        <div class="blc-excerpt">The landscape has shifted dramatically. We compared both engines across performance, tooling, and mobile-readiness.</div>
+        <div class="blc-author"><div class="blc-author-dot" style="background:linear-gradient(135deg,#fb7185,#e11d48);border-radius:50%;width:20px;height:20px;"></div>Aditya Rao</div>
+      </div>
+      <div class="blog-list-card" onclick="showPage('article',document.querySelectorAll('.nav-links a')[2])">
+        <div class="blc-img t6">🎨</div>
+        <div class="blc-header"><div class="blc-chip">UI/UX</div><div class="blc-time">Mar 13 · 7 min</div></div>
+        <div class="blc-title">Designing for Cognitive Load: Simpler Isn't Always Better</div>
+        <div class="blc-excerpt">Good UX isn't just about removing features — it's about matching mental models. The nuanced truth about simplicity.</div>
+        <div class="blc-author"><div class="blc-author-dot" style="background:linear-gradient(135deg,#2dd4bf,#0d9488);border-radius:50%;width:20px;height:20px;"></div>Sana Sheikh</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ ARTICLE ═════════ -->
+<section id="article">
+  <div class="article-wrap" style="max-width:720px;margin:0 auto;padding:80px 40px 0;">
+    <div class="ab"><a href="#" onclick="showPage('blog',document.querySelectorAll('.nav-links a')[1]);return false;">Archive</a> › <span>AI & Machine Learning</span></div>
+    <div class="a-chip">AI & MACHINE LEARNING</div>
+    <h1 class="a-title">The Intelligence Layer: How AI Became Infrastructure</h1>
+    <p class="a-sub">The paradigm has shifted — companies building with AI as foundation are winning markets that others can't even enter.</p>
+    <div class="a-byline">
+      <div class="a-avatar"></div>
+      <div>
+        <div class="a-name">Priya Sharma</div>
+        <div class="a-date">March 28, 2025 · 12 min read</div>
+      </div>
+      <div class="a-share">
+        <button class="a-sbtn">𝕏</button>
+        <button class="a-sbtn">in</button>
+        <button class="a-sbtn">🔗</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="a-hero-img" style="max-width:960px;margin:0 auto 48px;padding:0 40px;">
+    <div class="a-img-block">🧠</div>
+  </div>
+
+  <div class="a-content" style="max-width:720px;margin:0 auto;padding:0 40px 40px;">
+    <p>There was a time when adding AI to your product meant adding a recommendation engine or a chatbot widget. Those days are over. The most consequential shift happening in software right now isn't a new model or a new framework — it's a change in how companies think about intelligence itself.</p>
+
+    <h2>From Feature to Foundation</h2>
+    <p>Three years ago, "AI-powered" was a marketing claim. Today, it's becoming an architectural reality. The companies winning in mobile apps, enterprise software, and consumer platforms aren't using AI as an add-on — they're building AI into the bedrock of how their products function.</p>
+    <p>At Mobiweb, we've spent the last 18 months helping clients make this transition. The patterns are consistent enough now that we can describe them with confidence: the shift from AI-as-feature to AI-as-infrastructure is real, it's accelerating, and it has profound implications for how teams build and compete.</p>
+
+    <div class="a-pullquote">
+      <p>"The question is no longer whether to use AI — it's whether your entire architecture is built for a world where intelligence is as fundamental as storage or networking."</p>
+      <cite>— Priya Sharma, Head of AI Research</cite>
+    </div>
+
+    <h2>What This Looks Like in Practice</h2>
+    <p>When AI is infrastructure, every layer of your stack interacts with it. The database layer uses embeddings. The API layer calls language models for routing and enrichment. The UI layer adapts dynamically based on predicted user intent.</p>
+    <div class="a-code">// Traditional: rule-based routing
+if (intent === "support") return supportFlow();
+
+// AI-as-infrastructure: intelligent routing
+const intent = await llm.classify(userMessage);
+const confidence = intent.score;
+return routeWithFallback(intent, confidence);</div>
+
+    <h3>The Team Structure Follows the Architecture</h3>
+    <p>Here's something we've noticed consistently: companies that have made the shift to AI-as-infrastructure also change how they staff and organize their teams. The old model — a data science team off to the side, doing experiments — breaks down when AI is in every component.</p>
+    <p>Instead, you see ML engineers embedded in product squads, model evaluation as part of standard QA, and product managers who understand token costs and inference latency. This isn't a small cultural shift. It requires rethinking hiring, onboarding, tooling, and how decisions get made.</p>
+
+    <h2>What This Means for You</h2>
+    <p>If you're building a product today — mobile, web, or enterprise — the question isn't whether to use AI. It's whether your architecture, your team, and your thinking are aligned with a world where intelligence is as fundamental as storage or networking.</p>
+
+    <div class="a-tags">
+      <span class="a-tag">#ArtificialIntelligence</span>
+      <span class="a-tag">#Architecture</span>
+      <span class="a-tag">#Mobile</span>
+      <span class="a-tag">#MLOps</span>
+      <span class="a-tag">#ProductStrategy</span>
+    </div>
+  </div>
+
+  <div class="related-section" style="max-width:1280px;margin:0 auto 80px;padding:0 56px;">
+    <div class="rs-title">More from the Archive</div>
+    <div class="rs-grid">
+      <div class="rs-card" onclick="void(0)">
+        <div class="rs-img t3">📱</div>
+        <div class="rs-body">
+          <div class="rs-chip">MOBILE DEV</div>
+          <div class="rs-title-card">Flutter 4.0: What's New for Builders</div>
+        </div>
+      </div>
+      <div class="rs-card" onclick="void(0)">
+        <div class="rs-img t4">⛓️</div>
+        <div class="rs-body">
+          <div class="rs-chip">BLOCKCHAIN</div>
+          <div class="rs-title-card">DeFi Goes Institutional: The Web3 Shift</div>
+        </div>
+      </div>
+      <div class="rs-card" onclick="void(0)">
+        <div class="rs-img t2">🌐</div>
+        <div class="rs-body">
+          <div class="rs-chip">IoT</div>
+          <div class="rs-title-card">Edge Computing and the Future of IoT</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="ft">
+    <div>
+      <div class="ft-brand"><span>MW</span> Tech Journal</div>
+      <div class="ft-desc">Expert perspectives on AI, mobile, blockchain, and the technologies defining tomorrow's digital landscape.</div>
+    </div>
+    <div>
+      <div class="ft-head">TOPICS</div>
+      <ul class="ft-links">
+        <li><a href="#">AI & Machine Learning</a></li>
+        <li><a href="#">Mobile Development</a></li>
+        <li><a href="#">Blockchain</a></li>
+        <li><a href="#">IoT & Devices</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-head">COMPANY</div>
+      <ul class="ft-links">
+        <li><a href="#">About Mobiweb</a></li>
+        <li><a href="#">Services</a></li>
+        <li><a href="#">Portfolio</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-head">CONNECT</div>
+      <ul class="ft-links">
+        <li><a href="#">Twitter / X</a></li>
+        <li><a href="#">LinkedIn</a></li>
+        <li><a href="#">Newsletter</a></li>
+        <li><a href="#">RSS</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft-bottom"><span>© 2025 Mobiweb Global Solutions</span><span>sales@mobiwebgs.com</span></div>
+</footer>
+
+<script>
+  function showPage(id, linkEl) {
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    if (linkEl) linkEl.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('.ftab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.ftab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
